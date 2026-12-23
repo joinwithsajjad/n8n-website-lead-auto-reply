@@ -1,0 +1,115 @@
+{
+  "name": "Sajjad Pavel Website Lead Auto-Reply",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sajjadpavel-lead",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a1b2c3d4-1111-4000-8000-000000000001",
+      "name": "Website Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "webhookId": "sajjadpavel-lead"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "name",
+              "value": "={{ $json.body.name || $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "email",
+              "value": "={{ $json.body.email || $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "topic",
+              "value": "={{ $json.body.topic || $json.topic || 'General Inquiry' }}",
+              "type": "string"
+            },
+            {
+              "id": "f4",
+              "name": "message",
+              "value": "={{ $json.body.message || $json.message }}",
+              "type": "string"
+            },
+            {
+              "id": "f5",
+              "name": "submitted_at",
+              "value": "={{ $json.body.submitted_at || $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-2222-4000-8000-000000000002",
+      "name": "Format Lead Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "Sajjad Pavel <hello@sajjadpavel.com>",
+        "toEmail": "={{ $json.email }}",
+        "subject": "Got your message — Sajjad Pavel",
+        "emailFormat": "text",
+        "text": "=Hi {{ ($json.name || 'there').split(' ')[0] }},\n\nThanks for reaching out via sajjadpavel.com regarding {{ $json.topic }}.\n\nI have logged your brief and will reply personally from hello@sajjadpavel.com within 24 hours.\n\nIf you want to grab a 20-minute slot sooner:\n- Calendly: https://calendly.com/sajjadpavel\n- WhatsApp: https://wa.me/sajjadpavel\n\nBest regards,\nSajjad Pavel",
+        "options": {}
+      },
+      "id": "a1b2c3d4-3333-4000-8000-000000000003",
+      "name": "Send Instant Auto-Reply (SMTP / Email)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        740,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Website Lead Webhook": {
+      "main": [
+        [
+          {
+            "node": "Format Lead Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Lead Summary": {
+      "main": [
+        [
+          {
+            "node": "Send Instant Auto-Reply (SMTP / Email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
